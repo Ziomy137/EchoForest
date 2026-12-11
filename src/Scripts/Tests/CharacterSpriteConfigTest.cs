@@ -634,8 +634,8 @@ public class PropRegistryTest
         Assert.That(PropRegistry.All.Length, Is.EqualTo(PropRegistry.ExpectedPropCount));
 
     [Test]
-    public void ExpectedPropCount_IsTwentySix() =>
-        Assert.That(PropRegistry.ExpectedPropCount, Is.EqualTo(26));
+    public void ExpectedPropCount_IsTwentyEight() =>
+        Assert.That(PropRegistry.ExpectedPropCount, Is.EqualTo(28));
 
     // ─── Individual props exist ───────────────────────────────────────────────
 

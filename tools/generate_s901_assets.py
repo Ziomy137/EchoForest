@@ -214,6 +214,45 @@ def generate_tower_door(path):
     image.save(path)
 
 
+def generate_cottage_house(path):
+    image = Image.new("RGBA", (192, 160), TRANSPARENT)
+    put_rect(image, 24, 72, 144, 72, WARM_BROWN)
+    put_rect(image, 32, 80, 128, 56, DARK_LEATHER)
+    put_rect(image, 20, 64, 152, 12, DARK_BROWN)
+    put_rect(image, 40, 38, 112, 34, DARK_RED)
+    put_rect(image, 28, 52, 136, 12, DARK_LEATHER)
+    put_rect(image, 48, 26, 96, 16, DARK_RED)
+    put_rect(image, 58, 14, 76, 14, DARK_LEATHER)
+    put_rect(image, 68, 6, 56, 10, DARK_RED)
+    put_rect(image, 82, 91, 28, 53, DARK_BROWN)
+    put_rect(image, 88, 98, 16, 46, DARK_LEATHER)
+    put_rect(image, 100, 112, 4, 4, GOLD)
+    put_rect(image, 44, 92, 24, 24, DARK_BROWN)
+    put_rect(image, 48, 96, 16, 16, DEEP_WATER)
+    put_rect(image, 124, 92, 24, 24, DARK_BROWN)
+    put_rect(image, 128, 96, 16, 16, DEEP_WATER)
+    put_rect(image, 16, 136, 160, 8, DARK_BROWN)
+    image.save(path)
+
+
+def generate_city_building(path):
+    image = Image.new("RGBA", (192, 160), TRANSPARENT)
+    put_rect(image, 24, 56, 144, 88, MEDIUM_GRAY)
+    put_rect(image, 32, 64, 128, 72, DARK_GRAY)
+    put_rect(image, 20, 48, 152, 12, WARM_BROWN)
+    put_rect(image, 40, 24, 112, 28, DARK_GRAY)
+    put_rect(image, 48, 12, 96, 16, WARM_BROWN)
+    put_rect(image, 58, 4, 76, 12, DARK_LEATHER)
+    put_rect(image, 82, 82, 28, 62, DARK_BROWN)
+    put_rect(image, 88, 88, 16, 56, DARK_LEATHER)
+    put_rect(image, 100, 108, 4, 4, GOLD)
+    for x in (44, 124):
+        put_rect(image, x, 68, 24, 24, DARK_BROWN)
+        put_rect(image, x + 4, 72, 16, 16, DEEP_WATER)
+    put_rect(image, 16, 136, 160, 8, DARK_BROWN)
+    image.save(path)
+
+
 def validate(path, expected_size):
     image = Image.open(path).convert("RGBA")
     if image.size != expected_size:
@@ -245,6 +284,8 @@ def main():
         (props / "prop_city_gate.png", (160, 128), generate_city_gate),
         (props / "prop_tower_wall.png", (192, 224), generate_tower_wall),
         (props / "prop_tower_door.png", (64, 96), generate_tower_door),
+        (props / "prop_cottage_house.png", (192, 160), generate_cottage_house),
+        (props / "prop_city_building.png", (192, 160), generate_city_building),
     )
     for path, expected_size, generator in outputs:
         generator(path)

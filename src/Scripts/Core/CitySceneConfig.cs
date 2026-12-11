@@ -110,6 +110,10 @@ public static class CitySceneConfig
         new(PropRegistry.CityGate.FileName, 30, 57, false),
         new(PropRegistry.TowerWall.FileName, 44, 7, true),
         new(PropRegistry.TowerDoor.FileName, 44, 16, true),
+        new(PropRegistry.CityBuilding.FileName, 10, 27, true),
+        new(PropRegistry.CityBuilding.FileName, 13, 54, true),
+        new(PropRegistry.CityBuilding.FileName, 48, 32, true),
+        new(PropRegistry.CityBuilding.FileName, 48, 54, true),
     ];
 
     public static readonly NpcAnchor[] NpcAnchors =

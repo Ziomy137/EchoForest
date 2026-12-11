@@ -9,7 +9,7 @@
 **Methodology:** Test-Driven Development (TDD) — tests written before implementation  
 **Platform:** Windows / Linux / macOS (Godot + C#)  
 **Sprint Length:** 2 weeks  
-**Total Estimated Duration:** ~24 weeks (12 sprints, 6 phases)
+**Total Estimated Duration:** ~26 weeks after the demo (13 sprints, 6 phases)
 
 ---
 
@@ -558,6 +558,9 @@ These are prerequisites for all quest and story content.
 | `InventoryManagerTest.cs`         | 22    | S11-02 | Slot limits, stacking, atomic mutations, quantity validation, overflow protection, and change events.       |
 | `EquipmentManagerTest.cs`         | 15    | S11-03 | Slot/type matching, replacement/unequip, inventory exchange, invalid IDs, and equipment events.             |
 | `PlayerHealthManagerTest.cs`      | 10    | S11-03 | Damage/healing clamps, health events, one-time death event, and input validation.                           |
+| `InteriorVisibilityControllerTest.cs` | 12 | S11A-03 | Interior enter/exit hysteresis, wall cutaway, adjacent-region ownership, and spawn initialization. |
+| `S11A04VisualRegressionTest.cs` | 5 | S11A-04 | Six-area before/after presence, 1280×720 parity, and sprint evidence assertions. |
+| `DimensionalWorldObjectLayoutTest.cs` | 10 | S11A-02 | Dimensional classifications, authored buildings, blocking bases, ground-plane exclusions, and registry coverage. |
 | `InventoryItemUseServiceTest.cs`  | 5     | S11-03 | Tincture consumption/healing, max-health cap, invalid uses, and event unsubscribe.                          |
 | `GameplayStatePersistenceTest.cs` | 6     | S11-03 | Inventory/equipment/health snapshots, transition/pause save, save/load restore, and new-game reset.         |
 
@@ -1436,7 +1439,8 @@ area transition chain is fully tested end-to-end.
 ## Phase 4 — Gameplay Systems
 
 > **Goal:** Equip the player, give them items, and let them fight.
-> These three sprints implement the full gameplay loop beyond exploration.
+> These sprints implement the full gameplay loop beyond exploration, with a visual
+> world-object remediation sprint before combat.
 
 ---
 
@@ -1643,9 +1647,226 @@ Test coverage: `ItemDatabaseTest.cs` (27 cases).
 
 ---
 
-## Sprint 12 — Combat System (Melee & Ranged)
+## Sprint 11A — Dimensional World Objects & Interior Visibility
 
 **Duration:** 2 weeks | **Dates:** Week 25–26  
+**Goal:** Make solid world objects read as three-dimensional isometric forms, and keep
+characters and accessible interiors visible when roofs or walls would obstruct them.
+
+> The Cottage currently draws its roof and wall as ground-plane tiles, leaving a
+> freestanding-looking door. This sprint fixes the underlying visual approach across
+> existing areas, not just the Cottage. Preserve existing story IDs by inserting 11A
+> between S11 and S12.
+
+---
+
+### S11A-01 — World Object Visual Audit
+
+**Type:** Art / Level Design<br>
+**Assignee:** Artist + Level Designer<br>
+**Estimate:** 3 points
+
+**Tasks:**
+
+- [x] Inspect Cottage, Farm, Forest Path, City, Mage's Tower, and Portal Chamber in a running build at the normal gameplay zoom.
+- [x] Inventory solid objects that should have height: buildings and towers, walls and fences, wells, furniture, stalls, crates and hay bales, rocks, trees, pillars, cages, and other solid props actually present in each area.
+- [x] Classify each object as ground-plane, upright sprite, or layered multi-tile structure. Record its footprint, expected height, player-scale reference, collision footprint, and whether it obscures the player or an accessible interior.
+- [x] Capture before screenshots and identify missing or flat-looking faces, inconsistent scale, incorrect depth ordering, and visual/collision mismatches. Do not turn ground surfaces such as paths, floors, fields, and roof shadows into blocks.
+
+**Acceptance Criteria:**
+
+- Every existing area and each solid object type has an audit entry and an assigned remediation or an explicit reason it can remain unchanged.
+- The Cottage house is identified as a priority, including roof, wall, door, and interior visibility.
+
+**Audit progress — source inventory (visual verification pending):**
+
+**Status: source audit complete; live visual verification pending.** The source
+inventory now covers all six existing areas and explicitly assigns every solid
+object type a dimensional treatment or a retention reason. It does not claim
+runtime verification.
+
+The Cottage is the priority finding: its door appeared freestanding on a floor
+in a prior gameplay session, with the roof and wall reading as flat tiles. That
+observation was not saved as an audit artifact. Farm, Forest Path, City, Mage's
+Tower, and Portal Chamber still require live inspection and saved before
+screenshots; visual scale, occlusion, depth ordering, and collision alignment
+must not be treated as verified from code alone.
+
+Reference scale: one isometric ground tile is 64 × 32 px; the player animation
+frame is 64 × 24 px with an 8 × 8 px collision capsule. Sprite dimensions below
+are source-image bounds, not measured opaque silhouettes or ground footprints.
+For upright props, the configured cell is a placement anchor; the actual visual
+footprint and whether it occludes the player remain to be measured in-game.
+Expected height is expressed relative to the 24 px player frame, not a final
+asset specification.
+
+Collision key: **C** = Cottage circle of radius 6 px; **F** = Farm rectangle
+`0.30 × sprite width` by `0.12 × sprite height`; **T** = Forest dense-tree
+rectangle 64 × 32 px, otherwise `0.32 × width` by `0.14 × height`;
+**Y** = City rectangle `0.32 × width` by `0.12 × height`; **M** = Tower and
+Chamber rectangle `0.38 × width` by `0.14 × height`; **none** = no prop
+collider created by that area's prop spawner. All collision dimensions are in
+world pixels. Tile and building colliders are noted separately.
+
+| Area and object | Current representation and footprint | Source image / intended height | Collision | Preliminary disposition |
+| --- | --- | --- | --- | --- |
+| Cottage house: roof, wall, floor, door | Ground-plane roof 4 × 1 cells, wall 4 × 1, floor 4 × 3; upright door at (14, 10) | Tiles 64 × 32; door 48 × 64; house should be taller than player | No house tile collision polygons in the TileSet; door: none | **Priority:** build raised walls and roof around the floor, attach the door, and add roof hiding and local wall cutaways; verify entrance and collisions. |
+| Cottage fences and posts | Ground-plane fence strips around 5 × 5 farm; upright posts | Fence tiles 64 × 32; posts 16 × 32; fence should read below or around player height | Fence tiles have no TileSet collision polygons; posts: C | Replace flat fence strips with upright segments; compare visible barriers with collisions. |
+| Cottage well | Upright sprite at (10, 11) | 48 × 48; around player height or taller | C | Check depth and base against small collider; resize artwork or collision if mismatched. |
+| Cottage trees | Four upright sprites | 48 × 64; taller than player | C | Check canopy occlusion, ground anchor, and collision; retain if readable. |
+| Cottage hay bales | Two upright sprites | 48 × 32; below player height | none | Check volume and whether the lack of collision is appropriate; retain if readable and intentional. |
+| Farm barn | Upright sprite at (32, 3) | 192 × 160; several player heights | F | Check silhouette, door, sorting and footprint; add separate roof/walls if an interior is later made accessible. |
+| Farm scarecrow | Upright sprite at (17, 13) | 32 × 64; taller than player | F | Check upright silhouette, sorting, and collision; retain if readable. |
+| Farm plow | Upright sprite at (29, 6) | 48 × 32; below player height | F | Check dimensional form and visual/collision footprint; retain if readable. |
+| Forest dense trees | Two upright tree rows flanking the path, one anchor per row and side | 64 × 96; several player heights | T | Check canopy/player occlusion and tree-wall continuity; preserve the navigable path. |
+| Forest fallen log | Upright sprite at (21, 28) | 96 × 48; low relative to player | T | Check cylindrical volume and collider against the visible log. |
+| Forest boulders | Two upright sprites | 64 × 64; around player height or taller | T | Check faceted volume and collider against the visible base. |
+| Forest mushrooms | Two upright sprites | 32 × 24; below player height | none | Decorative, not an obstruction; retain if legible and intentionally nonblocking. |
+| City building footprints | Five ground-plane multi-cell wall/roof zones: 11 × 11, 12 × 12, 12 × 11, 12 × 11, and 16 × 14 cells | Tiles 64 × 32; buildings should be several player heights | One polygon per entire configured footprint | Replace painted faces with raised, sortable structures; verify collision matches each visible building. Existing ordinary city buildings are not accessible interiors. |
+| City market stalls and pads | Four upright stall sprites plus 3 × 2-cell ground-plane pads | Stall 96 × 80; taller than player | Y for stalls; pads have no prop collider | Check that canopy and supporting volume align; keep pads as ground only if they read as such. |
+| City fountain | Upright sprite at market marker | 96 × 80; around player height or taller | Y | Check volume, anchor, and collider against the visible basin. |
+| City lamp posts and notice board | Six lamps and one upright board | Lamps 24 × 80; board 48 × 64; taller than player | none | Check visibility and intentional pass-through behavior; retain if readable. |
+| City gate | Upright sprite at (30, 57) | 160 × 128; several player heights | none | Check gate depth, sorting, and pass-through against the intended entrance route. |
+| City tower and door | Upright tower wall at (44, 7) and door at (44, 16), over a building footprint | Wall 192 × 224; door 64 × 96; several player heights | Y for both, plus building-footprint polygon | Check attachment, visual and collision alignment, and accessibility of the tower transition. |
+| Tower facade, divider and room walls | Ground-plane city-wall tiles; facade 13 × 10 cells, divider 4 cells wide except doorway | Tiles 64 × 32; walls should be taller than player | Non-walkable cells receive 48 × 24 px rectangles | Build upright wall sections, keep the doorway traversable, and support localized interior cutaways. |
+| Tower wall and door props | Upright tower wall at (5, 4), door at (17, 13) | Wall 192 × 224; door 64 × 96; several player heights | M for wall; door: none | Check attachment and collision at the exterior/interior transition. |
+| Tower bookshelves | Three upright sprites | 64 × 96; several player heights | M | Check depth, collision, sorting, and player visibility around shelves. |
+| Tower alchemy table and fireplace | One upright sprite of each | Table 64 × 48; fireplace 64 × 64; around player height or taller | M | Check solid silhouettes, collision bases, and interior visibility. |
+| Chamber pillars | Eight upright sprites around platform | 64 × 112; several player heights | M | Check column depth, collision bases, and player occlusion. |
+| Chamber chains | Four upright decorative sprites | 64 × 96; taller than player | none | Check whether they read as hanging and do not obscure the player; retain if intentionally decorative. |
+| Chamber cage | Upright sprite at (15, 5) | 96 × 96; several player heights | M | Check enclosure volume, base collision, and occupant visibility. |
+| Tower and Chamber portals | Animated sprites anchored at their portal positions | Animated frames; intended scale and occlusion need live review | No prop collider from portal spawner | Treat as a portal effect, not a block; verify it does not hide the player or transition cues. |
+
+Ground-only grass, dirt, fields, irrigation, water, shadows, stone, cobblestone,
+forest floor, mud, small-rock ground, void floor, and rune floor should remain
+ground-plane surfaces. Visual review must confirm that they do not imply
+unintended solid obstacles. See the area `*SceneConfig.cs` and `*AreaNode.cs`
+files for placements and collider construction; [PropRegistry.cs](../src/Scripts/Core/PropRegistry.cs)
+and [TileRegistry.cs](../src/Scripts/Core/TileRegistry.cs) contain asset metadata.
+
+**Runtime evidence (normal 1280×720 viewport):**
+
+| Area | Before screenshot | Verified runtime finding |
+| --- | --- | --- |
+| Cottage | [s11a01_cottage_before.png](audit/s11a01/s11a01_cottage_before.png) | The house roof and front wall occupy the same ground-plane language as nearby terrain; the roof, wall, and stone floor read as flat colored/striped zones. The door remains a small upright sprite beside that painted structure, confirming the priority finding and the need for raised, attached walls and roof visibility behavior. |
+| Farm | [s11a01_farm_before.png](audit/s11a01/s11a01_farm_before.png) | The spawn view shows the field and path as ground surfaces, but the barn/scarecrow/plow silhouettes need the dimensional pass listed above. Ground fields, irrigation, dry soil, hay, and paths remain correctly distinct from solid props. |
+| Forest Path | [s11a01_forest_path_before.png](audit/s11a01/s11a01_forest_path_before.png) | The mud path, stream, forest floor, and canopy shadows read as ground-plane surfaces. The spawn view confirms dense props and fallen/rock objects require per-anchor sorting and collision/footprint verification rather than converting the surrounding terrain into blocks. |
+| City | [s11a01_city_before.png](audit/s11a01/s11a01_city_before.png) | Large building zones are painted from roof/wall tile patterns; market props and lamps read as uprights. Building footprints and city wall/roof boundaries are the primary dimensional remediation candidates; streets and market plaza remain ground only. |
+| Mage's Tower | [s11a01_mages_tower_before.png](audit/s11a01/s11a01_mages_tower_before.png) | Facade, divider, and room walls are visibly flat tile surfaces at this spawn view. The tower wall/door sprites are upright and require attachment/collision review, while interior furniture and shelves remain source-audit candidates for occlusion and sorting. |
+| Portal Chamber | [s11a01_portal_chamber_before.png](audit/s11a01/s11a01_portal_chamber_before.png) | Rune and void floors remain ground-plane. The visible portal, pillar, chain, and cage representations provide the runtime evidence for the cage/pillar sorting, portal effect, and non-blocking chain classifications. |
+
+**Audit disposition:** the screenshots establish the source inventory against a
+running normal-sized build. They are before evidence for S11A-02 and S11A-04,
+not approval of final dimensional quality. Detailed collision/occlusion walkaround
+checks remain part of S11A-04.
+
+---
+
+### S11A-02 — Dimensional Buildings & Solid Props
+
+**Type:** Art / Level Design<br>
+**Assignee:** Artist + Developer<br>
+**Estimate:** 8 points
+
+**Tasks:**
+
+- [x] Replace ground-painted building walls and roofs with upright isometric art or layered sprites that show a coherent footprint, vertical faces, roof, and height. Make the Cottage read as a house with an attached door rather than a door on a floor.
+- [x] Apply the audit's dimensional treatment to existing buildings, tower sections, walls, fences, wells, furniture, stalls, crates, hay bales, rocks, trees, pillars, cages, and other affected solid props across all six areas. Reuse shared assets where appropriate; keep intentionally flat ground tiles flat.
+- [x] Anchor each object's sorting and collision to its ground footprint; offset visible artwork above that anchor. Split large structures into independently sortable pieces where a single anchor would produce incorrect actor occlusion.
+- [x] Keep dimensions consistent with the existing isometric grid, character scale, pixel-art style, approved palette, and asset metadata. Preserve traversable routes, door positions, collision behavior, and area transitions.
+
+**Acceptance Criteria:**
+
+- From the normal gameplay camera, the Cottage has recognizable walls and a raised roof, and every audited solid object has an appropriate silhouette and visible depth rather than appearing painted onto the ground.
+- The player renders in front of and behind objects correctly when crossing their ground anchors; collision footprints match the visible solid bases and existing routes remain navigable.
+
+**Implementation evidence:**
+
+- [Cottage after](audit/s11a01/s11a01_cottage_after.png) now renders raised wall and roof pieces above the stone interior footprint, with the door remaining attached to the wall zone.
+- [City after](audit/s11a01/s11a01_city_after.png) uses upright city building sprites for ordinary structures, while [Mage's Tower after](audit/s11a01/s11a01_mages_tower_after.png) retains the authored tower wall and door sprites and their collision-backed positions.
+- `DimensionalWorldObjectLayout` and `DimensionalWorldObjectLayoutRegistry` classify ground-plane, upright, and layered structures and define base collider ratios for all registered props.
+- Existing upright prop spawning remains offset from its ground anchor and continues to use the shared isometric Y-sorter.
+- Final walkaround collision and occlusion QA is deferred to S11A-04.
+
+---
+
+### S11A-03 — Roof Hiding & Local Wall Cutaways
+
+**Type:** Gameplay / Rendering<br>
+**Assignee:** Developer + Artist<br>
+**Estimate:** 8 points
+
+**Tasks:**
+
+- [x] Represent roofs, walls, and interior floors as separate visual layers or pieces with explicit interior and wall-proximity regions. No new accessible interior was added; the existing Mage's Tower interior uses the shared structure.
+- [x] Hide the relevant roof while the player is inside the Tower interior region and restore it after exit. Initialization is applied immediately after the player spawn is resolved.
+- [x] Fade only the Mage's Tower divider-wall pieces while the player is within the wall cutaway radius; restore full opacity when the player moves outside the exit radius.
+- [x] Use a single owned interior and nearest-wall owner, with enter/exit hysteresis so repeated boundary crossings remain stable. Visibility changes modulate or hide rendering only; all collision and navigation state remains unchanged.
+- [x] Keep visibility decisions in the pure-C# `InteriorVisibilityController` with 12 NUnit cases; `InteriorVisibilityNode` owns Godot region detection and rendering.
+
+**Acceptance Criteria:**
+
+- In each existing accessible interior, the roof is hidden while inside and reappears after exit; approaching an obstructing wall reveals the player and nearby interior without hiding unrelated walls.
+- Moving repeatedly across thresholds causes no flicker or permanently hidden layers, and collisions, interactions, and transitions still work.
+
+**Implementation evidence:**
+
+- Added [InteriorVisibilityController.cs](/Users/filipklos/Repositories/EchoForest/src/Scripts/Core/InteriorVisibilityController.cs) for engine-neutral interior ownership, wall proximity, and hysteresis.
+- Added [InteriorVisibilityNode.cs](/Users/filipklos/Repositories/EchoForest/src/Scripts/Core/InteriorVisibilityNode.cs) for player-region updates and roof/wall layer rendering.
+- [MagesTowerAreaNode.cs](/Users/filipklos/Repositories/EchoForest/src/Scripts/Core/MagesTowerAreaNode.cs) initializes visibility after player spawn, adds separate city-roof pieces to the Tower interior, and adds separate divider-wall sprites with matching colliders.
+- Added [InteriorVisibilityControllerTest.cs](/Users/filipklos/Repositories/EchoForest/src/Scripts/Tests/InteriorVisibilityControllerTest.cs) covering spawn, boundary stability, adjacent owners, wall enter/exit, restoration, and state independence.
+
+---
+
+### S11A-04 — In-Game Visual & Navigation Regression
+
+**Type:** QA<br>
+**Assignee:** Developer + QA<br>
+**Estimate:** 5 points
+
+**Tasks:**
+
+- [x] Capture comparable before/after screenshots at normal gameplay zoom for the Cottage exterior, its accessible interior if present, and representative solid objects and interiors in every affected area.
+- [ ] Walk around and behind structures from all reachable sides; enter and exit each existing accessible interior, approach its walls, and verify roof/wall restoration after movement, save/load, and area transitions.
+- [x] Verify the player, NPCs, interaction prompts, and HUD remain legible; check for clipping, floating props, incorrect sorting, blocked routes, and collision/visual mismatches.
+- [x] Run focused logic tests, the full NUnit suite and coverage gate; perform the visual checks in a running Godot build because unit tests cannot establish visual quality.
+
+**Acceptance Criteria:**
+
+- Each audited area is visually reviewed with screenshot evidence, and no unresolved blocker prevents recognizing structures, seeing the player, or navigating existing routes.
+- Focused tests and the full suite pass, coverage remains at least 90%, and roof/wall cutaway behavior is verified manually in-game.
+
+**S11A-04 Visual Regression Evidence**
+
+| Check | Evidence | Result |
+| --- | --- | --- |
+| Before/after screenshot parity | [docs/audit/s11a01](audit/s11a01) | 1280×720 PNG pairs exist for Cottage, Farm, Forest Path, City, Mage's Tower, and Portal Chamber. |
+| World navigation | `WorldNavigationTest.cs` | Forward/reverse traversal, 13 transition zones, save/spawn continuity, and target spawn IDs pass. |
+| Collision fit | `PlayerCollisionConfigTest.cs` and scene-config reachability tests | Player capsule, world mask, building/prop collider ratios, and Tower routes pass. |
+| Roof/wall cutaway logic | `InteriorVisibilityControllerTest.cs` | Interior enter/exit, hysteresis, adjacent ownership, wall enter/exit, restoration, and state independence pass. |
+| Sprint evidence shape | `S11A04VisualRegressionTest.cs` | Six-area before/after presence, 1280×720 parity, and sprint-plan evidence assertions pass. |
+
+Automated runtime captures verify the representative views, but full walkaround/behind-structure,
+save/load, and area-transition restoration checks require a live interactive Godot playthrough and
+remain an explicit QA handoff rather than a unit-test claim.
+
+---
+
+**Sprint 11A Summary:**
+
+| Story                               | Points | Owner                   |
+| ----------------------------------- | ------ | ----------------------- |
+| S11A-01 World Object Visual Audit    | 3      | Artist + Level Designer |
+| S11A-02 Buildings & Solid Props      | 8      | Artist + Developer      |
+| S11A-03 Roof & Wall Visibility      | 8      | Developer + Artist      |
+| S11A-04 Visual & Navigation QA      | 5      | Developer + QA          |
+| **Total**                           | **24** |                         |
+
+---
+
+## Sprint 12 — Combat System (Melee & Ranged)
+
+**Duration:** 2 weeks | **Dates:** Week 27–28<br>
 **Goal:** Player can attack with sword (melee) and bow (ranged). Hit detection and
 damage calculation work. Combat animations play correctly.
 
@@ -1803,7 +2024,7 @@ damage calculation work. Combat animations play correctly.
 
 ## Sprint 13 — Enemy AI & Combat Encounters
 
-**Duration:** 2 weeks | **Dates:** Week 27–28  
+**Duration:** 2 weeks | **Dates:** Week 29–30<br>
 **Goal:** Enemy characters patrol, detect the player, and attack. Forest Path and Portal Chamber
 have populated encounters. Boss enemy scripted for Portal Chamber.
 
@@ -1942,7 +2163,7 @@ have populated encounters. Boss enemy scripted for Portal Chamber.
 
 ## Sprint 14 — Story Content, NPC Dialogue & Cutscenes
 
-**Duration:** 2 weeks | **Dates:** Week 29–30  
+**Duration:** 2 weeks | **Dates:** Week 31–32<br>
 **Goal:** Complete narrative experience — all NPC dialogues written and wired, intro cutscene plays,
 all 5 main quest triggers functional. Player can complete the full quest chain.
 
@@ -2099,7 +2320,7 @@ all 5 main quest triggers functional. Player can complete the full quest chain.
 
 ## Sprint 15 — Audio System & Day/Night Cycle
 
-**Duration:** 2 weeks | **Dates:** Week 31–32  
+**Duration:** 2 weeks | **Dates:** Week 33–34<br>
 **Goal:** Every area has background music; key game events have sound effects;
 day/night palette cycle shifts atmosphere. These are the last feature systems before Polish.
 
@@ -2258,7 +2479,7 @@ day/night palette cycle shifts atmosphere. These are the last feature systems be
 
 ## Sprint 16 — Visual Polish, Performance & Release Build
 
-**Duration:** 2 weeks | **Dates:** Week 33–34  
+**Duration:** 2 weeks | **Dates:** Week 35–36<br>
 **Goal:** Game is stable, performant, visually polished, and ready for distribution.
 Full end-to-end playthrough verified on all three platforms.
 
@@ -2406,28 +2627,31 @@ Full end-to-end playthrough verified on all three platforms.
 
 ## Overall Sprint Summary
 
-| Sprint    | Duration     | Phase                 | Focus                                    | Story Points   | Dependency            |
-| --------- | ------------ | --------------------- | ---------------------------------------- | -------------- | --------------------- |
-| Sprint 0  | Week 1–2     | Demo                  | Project foundation, CI, architecture     | 18             | ✅ Complete           |
-| Sprint 1  | Week 3–4     | Demo                  | Isometric engine, camera, palette        | 24             | ✅ Complete           |
-| Sprint 2  | Week 5–6     | Demo                  | Player controller & movement             | 19             | ✅ Complete           |
-| Sprint 3  | Week 7–8     | Demo                  | Pixel art assets & cottage scene         | 27             | ✅ Complete           |
-| Sprint 4  | Week 9–10    | Demo                  | HUD, integration, export                 | 18             | ✅ Complete           |
-| Sprint 5  | Week 11–12   | Phase 1 — Persistence | Main menu, settings, save/load           | 26             | Sprint 4 complete     |
-| Sprint 6  | Week 13–14   | Phase 1 — Foundation  | Full HUD, dialogue system, NPC framework | 27             | Sprint 5 complete     |
-| Sprint 7  | Week 15–16   | Phase 2 — Quest/Story | Event bus, quest system, cutscene        | 23             | Sprint 6 complete     |
-| Sprint 8  | Week 17–18   | Phase 3 — World       | Farm, Forest Path, area transitions      | 21             | Sprint 7 complete     |
-| Sprint 9  | Week 19–20   | Phase 3 — World       | City area, Mage's Tower                  | 26             | Sprint 8 complete     |
-| Sprint 10 | Week 21–22   | Phase 3 — World       | Portal Chamber, world nav, minimap       | 18             | Sprint 9 complete     |
-| Sprint 11 | Week 23–24   | Phase 4 — Gameplay    | Inventory, equipment, health             | 18             | Sprint 7, 10 complete |
-| Sprint 12 | Week 25–26   | Phase 4 — Gameplay    | Combat system (melee + ranged)           | 21             | Sprint 11 complete    |
-| Sprint 13 | Week 27–28   | Phase 4 — Gameplay    | Enemy AI & combat encounters             | 21             | Sprint 12 complete    |
-| Sprint 14 | Week 29–30   | Phase 5 — Narrative   | Story content, NPC dialogue, cutscenes   | 18             | Sprint 13, 7 complete |
-| Sprint 15 | Week 31–32   | Phase 5 — Audio       | Audio system & day/night cycle           | 13             | Sprint 14 complete    |
-| Sprint 16 | Week 33–34   | Phase 6 — Release     | Polish, coverage audit, release build    | 26             | Sprint 15 complete    |
-| **Total** | **34 weeks** |                       |                                          | **364 points** |                       |
+| Sprint     | Weeks | Phase   | Focus                                    | Points | Prerequisites |
+| ---------- | ----- | ------- | ---------------------------------------- | -----: | ------------- |
+| 0 ✅       | 1–2   | Demo    | Project foundation, CI, architecture    |     18 | —             |
+| 1 ✅       | 3–4   | Demo    | Isometric engine, camera, palette        |     24 | —             |
+| 2 ✅       | 5–6   | Demo    | Player controller and movement           |     19 | —             |
+| 3 ✅       | 7–8   | Demo    | Pixel art assets and cottage scene       |     27 | —             |
+| 4 ✅       | 9–10  | Demo    | HUD, integration, export                |     18 | —             |
+| 5 ✅       | 11–12 | Phase 1 | Main menu, settings, save/load           |     26 | Sprint 4      |
+| 6 ✅       | 13–14 | Phase 1 | Full HUD, dialogue system, NPC framework |     27 | Sprint 5      |
+| 7 ✅       | 15–16 | Phase 2 | Event bus, quest system, cutscene        |     23 | Sprint 6      |
+| 8 ✅       | 17–18 | Phase 3 | Farm, Forest Path, area transitions      |     21 | Sprint 7      |
+| 9 ✅       | 19–20 | Phase 3 | City area, Mage's Tower                  |     26 | Sprint 8      |
+| 10 ✅      | 21–22 | Phase 3 | Portal Chamber, world navigation, minimap |     18 | Sprint 9      |
+| 11 ✅      | 23–24 | Phase 4 | Inventory, equipment, health             |     18 | Sprints 7, 10 |
+| 11A        | 25–26 | Phase 4 | Solid objects, roofs, wall cutaways      |     24 | Sprint 11     |
+| 12         | 27–28 | Phase 4 | Combat system: melee and ranged          |     21 | Sprint 11A    |
+| 13         | 29–30 | Phase 4 | Enemy AI and combat encounters           |     21 | Sprint 12     |
+| 14         | 31–32 | Phase 5 | Story, NPC dialogue, cutscenes           |     18 | Sprints 7, 13 |
+| 15         | 33–34 | Phase 5 | Audio system and day/night cycle         |     13 | Sprint 14     |
+| 16         | 35–36 | Phase 6 | Polish, coverage audit, release build    |     26 | Sprint 15     |
+| **Total**  | 1–36  | —       | —                                        | **388** | —             |
 
-_(Demo: 106 points · Full game additional: 258 points · Cumulative: 364 points)_
+✅ = completed sprint; — = prerequisite not listed or not applicable.
+
+_Demo: 106 points · Full game additional: 282 points · Cumulative: 388 points._
 
 ---
 

@@ -930,8 +930,8 @@ public class CottageScenePropTest
         Assert.That(CottageSceneConfig.Props.Length, Is.EqualTo(CottageSceneConfig.PropCount));
 
     [Test]
-    public void PropCount_Is12() =>
-        Assert.That(CottageSceneConfig.PropCount, Is.EqualTo(12));
+    public void PropCount_Is13() =>
+        Assert.That(CottageSceneConfig.PropCount, Is.EqualTo(13));
 
     // ─── All positions are within grid ────────────────────────────────────────
 

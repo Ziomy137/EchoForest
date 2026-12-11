@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Godot;
 
 namespace EchoForest.Core;
@@ -15,6 +16,7 @@ public partial class MagesTowerAreaNode : Node2D, IAreaSceneContext
     public IQuestService QuestService { get; private set; } = null!;
 
     private GameHudNode _hud = null!;
+    private InteriorVisibilityNode _interiorVisibility = null!;
 
     public override void _EnterTree()
     {
@@ -37,6 +39,7 @@ public partial class MagesTowerAreaNode : Node2D, IAreaSceneContext
         SpawnActivePortal();
         CreateMageAnchor();
         SpawnPlayer();
+        SetupInteriorVisibility();
         SetupCamera();
         ConfigureTransitions();
         WireQuestHud();
@@ -84,6 +87,12 @@ public partial class MagesTowerAreaNode : Node2D, IAreaSceneContext
             for (var col = 0; col < MagesTowerSceneConfig.GridColumns; col++)
             {
                 var tileFileName = MagesTowerSceneConfig.GetTileFileName(col, row);
+                if (col >= 18 && col < 22
+                    && row >= 0 && row < MagesTowerSceneConfig.GridRows
+                    && !MagesTowerSceneConfig.Doorway.Contains(col, row))
+                {
+                    tileFileName = TileRegistry.CityStone.FileName;
+                }
                 tileMap.SetCell(new Vector2I(col, row), MagesTowerSceneConfig.GetSourceId(tileFileName), Vector2I.Zero);
             }
         }
@@ -101,10 +110,117 @@ public partial class MagesTowerAreaNode : Node2D, IAreaSceneContext
                     continue;
 
                 var worldPosition = tileMap.ToGlobal(tileMap.MapToLocal(new Vector2I(col, row)));
+                if (col >= 18 && col < 22
+                    && !MagesTowerSceneConfig.Doorway.Contains(col, row))
+                {
+                    continue;
+                }
                 AddCollider(worldPosition, TileRegistry.TileWidth * 0.75f, TileRegistry.TileHeight * 0.75f);
             }
         }
     }
+
+    private void SetupInteriorVisibility()
+    {
+        var tileMap = GetNode<TileMapLayer>(MagesTowerSceneConfig.TileMapLayerName);
+        var player = GetNode<Node2D>("Player");
+
+        var interior = MagesTowerSceneConfig.InteriorRoom;
+        var interiorCorners = new[]
+        {
+            MagesTowerSceneConfig.GridToWorld(interior.Col, interior.Row),
+            MagesTowerSceneConfig.GridToWorld(interior.Col + interior.Width - 1, interior.Row),
+            MagesTowerSceneConfig.GridToWorld(interior.Col, interior.Row + interior.Height - 1),
+            MagesTowerSceneConfig.GridToWorld(interior.Col + interior.Width - 1, interior.Row + interior.Height - 1),
+        };
+        var dividerLeft = 18f;
+        var dividerRight = 22f;
+        var dividerTop = 0f;
+        var dividerBottom = MagesTowerSceneConfig.GridRows - 1f;
+
+        var dividerCorners = new[]
+        {
+            MagesTowerSceneConfig.GridToWorld(dividerLeft, dividerTop),
+            MagesTowerSceneConfig.GridToWorld(dividerRight, dividerTop),
+            MagesTowerSceneConfig.GridToWorld(dividerLeft, dividerBottom),
+            MagesTowerSceneConfig.GridToWorld(dividerRight, dividerBottom),
+        };
+
+        var interiorRegion = new InteriorVisibilityRegion(
+            "tower-interior",
+            GetMinX(interiorCorners),
+            GetMinY(interiorCorners),
+            GetMaxX(interiorCorners),
+            GetMaxY(interiorCorners),
+            32f);
+        var wallRegion = new WallCutawayRegion(
+            "tower-divider",
+            GetMinX(dividerCorners),
+            GetMinY(dividerCorners),
+            GetMaxX(dividerCorners),
+            GetMaxY(dividerCorners),
+            96f,
+            144f);
+
+        var controller = new InteriorVisibilityController([interiorRegion], [wallRegion]);
+        _interiorVisibility = new InteriorVisibilityNode();
+        _interiorVisibility.Configure(player, controller);
+        AddChild(_interiorVisibility);
+
+        var roofTexture = GD.Load<Texture2D>(TileRegistry.CityRoof.ResourcePath);
+        for (var row = interior.Row; row < interior.Row + 12 && row < interior.Row + interior.Height; row += 3)
+        {
+            for (var col = interior.Col; col < interior.Col + interior.Width; col += 1)
+            {
+                var worldPosition = tileMap.ToGlobal(tileMap.MapToLocal(new Vector2I(col, row)));
+                var roof = new Sprite2D
+                {
+                    Texture = roofTexture,
+                    Centered = true,
+                    Position = new Vector2(0f, -64f),
+                };
+                var sorter = new IsometricYSorterNode { GlobalPosition = worldPosition };
+                sorter.AddChild(roof);
+                AddChild(sorter);
+                _interiorVisibility.AddRoofLayer(roof);
+            }
+        }
+
+        var wallTexture = GD.Load<Texture2D>(TileRegistry.CityWall.ResourcePath);
+        for (var row = 0; row < MagesTowerSceneConfig.GridRows; row++)
+        {
+            for (var col = 18; col < 22; col++)
+            {
+                if (MagesTowerSceneConfig.Doorway.Contains(col, row))
+                    continue;
+
+                var worldPosition = tileMap.ToGlobal(tileMap.MapToLocal(new Vector2I(col, row)));
+                var wall = new Sprite2D
+                {
+                    Texture = wallTexture,
+                    Centered = true,
+                    Position = new Vector2(0f, -32f),
+                };
+                var sorter = new IsometricYSorterNode { GlobalPosition = worldPosition };
+                sorter.AddChild(wall);
+                AddChild(sorter);
+                _interiorVisibility.AddWallLayer(wall);
+                AddCollider(worldPosition, TileRegistry.TileWidth * 0.75f, TileRegistry.TileHeight * 0.75f);
+            }
+        }
+    }
+
+    private static float GetMinX(MagesTowerSceneConfig.WorldPosition[] positions) =>
+        positions.Min(position => position.X);
+
+    private static float GetMaxX(MagesTowerSceneConfig.WorldPosition[] positions) =>
+        positions.Max(position => position.X);
+
+    private static float GetMinY(MagesTowerSceneConfig.WorldPosition[] positions) =>
+        positions.Min(position => position.Y);
+
+    private static float GetMaxY(MagesTowerSceneConfig.WorldPosition[] positions) =>
+        positions.Max(position => position.Y);
 
     private void SetupBoundaries()
     {
