@@ -981,9 +981,9 @@ public class CottageScenePropTest
     }
 
     [Test]
-    public void Props_ContainsDoor()
+    public void Props_ContainsAuthoredHouse()
     {
-        Assert.That(CottageSceneConfig.Props.Any(p => p.FileName == PropRegistry.Door.FileName), Is.True);
+        Assert.That(CottageSceneConfig.Props.Any(p => p.FileName == PropRegistry.CottageHouse.FileName), Is.True);
     }
 
     // ─── All file names in PropRegistry ───────────────────────────────────────

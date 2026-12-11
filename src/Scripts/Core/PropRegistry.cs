@@ -15,7 +15,7 @@ namespace EchoForest.Core;
 public static class PropRegistry
 {
     /// <summary>Total number of registered prop sprites.</summary>
-    public const int ExpectedPropCount = 26;
+    public const int ExpectedPropCount = 28;
 
     // ─── Prop definitions ─────────────────────────────────────────────────────
 
@@ -202,6 +202,20 @@ public static class PropRegistry
         height: 96,
         expectedColorHexCodes: new[] { "1a1a1a", "2a1a4a", "3d3d3d", "5a5a5a", "5c3d2e", "8b7355", "ffd700" });
 
+    public static readonly PropConfig CottageHouse = new(
+        "Cottage House",
+        "prop_cottage_house.png",
+        width: 192,
+        height: 160,
+        expectedColorHexCodes: new[] { "8b0000", "5c3d2e", "8b7355", "2d2416", "1a3a5c", "ffd700" });
+
+    public static readonly PropConfig CityBuilding = new(
+        "City Building",
+        "prop_city_building.png",
+        width: 192,
+        height: 160,
+        expectedColorHexCodes: new[] { "5a5a5a", "3d3d3d", "8b7355", "5c3d2e", "2d2416", "1a3a5c", "ffd700" });
+
     // ─── Collection access ────────────────────────────────────────────────────
 
     private static readonly PropConfig[] _all =
@@ -212,6 +226,7 @@ public static class PropRegistry
         LampPost, Fountain, MarketStall, NoticeBoard, CityGate, TowerWall, TowerDoor,
         PortalInactive, Bookshelf, AlchemyTable, Fireplace,
         MagicPillar, Chains, ChildCage,
+        CottageHouse, CityBuilding,
     };
 
     /// <summary>

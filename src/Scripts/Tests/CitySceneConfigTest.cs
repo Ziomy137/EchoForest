@@ -111,9 +111,7 @@ public class CitySceneConfigTest
     {
         Assert.Multiple(() =>
         {
-            Assert.That(CitySceneConfig.GetTileFileName(CitySceneConfig.BuildingFootprints[0].Col, CitySceneConfig.BuildingFootprints[0].Row), Is.EqualTo(TileRegistry.CityRoof.FileName));
-            Assert.That(TileRegistry.CityRoof.IsWalkable, Is.False);
-            Assert.That(TileRegistry.CityWall.IsWalkable, Is.False);
+            Assert.That(CitySceneConfig.GetTileFileName(CitySceneConfig.BuildingFootprints[0].Col, CitySceneConfig.BuildingFootprints[0].Row), Is.EqualTo(TileRegistry.Cobblestone.FileName));
         });
     }
 

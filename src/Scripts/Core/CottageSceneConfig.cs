@@ -198,7 +198,7 @@ public static class CottageSceneConfig
         new(PropRegistry.FencePost.FileName,  28,  0),  // fence corner NE
         new(PropRegistry.FencePost.FileName,  22,  6),  // fence corner SW
         new(PropRegistry.FencePost.FileName,  28,  6),  // fence corner SE
-        new(PropRegistry.Door.FileName,       14, 10),  // cottage door (wall row)
+        new(PropRegistry.CottageHouse.FileName, 14, 11), // raised cottage structure
     };
 
     // ─── GetTileFileName ──────────────────────────────────────────────────────

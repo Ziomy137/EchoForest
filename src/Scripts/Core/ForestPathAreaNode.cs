@@ -113,15 +113,12 @@ public partial class ForestPathAreaNode : Node2D, IAreaSceneContext
             sorter.AddChild(sprite);
             AddChild(sorter);
 
-            if (placement.IsBlocking)
+            DimensionalWorldObjectLayoutRegistry.TryGet(placement.FileName, out var layout);
+            if (layout?.IsBlocking == true)
             {
-                var colliderWidth = placement.FileName == PropRegistry.DenseTree.FileName
-                    ? ForestPathSceneConfig.DenseTreeColliderWidth
-                    : config.Width * 0.32f;
-                var colliderHeight = placement.FileName == PropRegistry.DenseTree.FileName
-                    ? ForestPathSceneConfig.DenseTreeColliderHeight
-                    : config.Height * 0.14f;
-                AddCollider(worldPosition, colliderWidth, colliderHeight);
+                AddCollider(worldPosition,
+                    layout.GetColliderWidth(config.Width),
+                    layout.GetColliderHeight(config.Height));
             }
         }
     }

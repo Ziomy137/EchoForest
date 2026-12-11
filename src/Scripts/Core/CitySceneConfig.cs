@@ -110,6 +110,11 @@ public static class CitySceneConfig
         new(PropRegistry.CityGate.FileName, 30, 57, false),
         new(PropRegistry.TowerWall.FileName, 44, 7, true),
         new(PropRegistry.TowerDoor.FileName, 44, 16, true),
+        new(PropRegistry.CityBuilding.FileName, 10, 21, true),
+        new(PropRegistry.CityBuilding.FileName, 13, 49, true),
+        new(PropRegistry.CityBuilding.FileName, 48, 26, true),
+        new(PropRegistry.CityBuilding.FileName, 48, 48, true),
+        new(PropRegistry.CityBuilding.FileName, 45, 9, true),
     ];
 
     public static readonly NpcAnchor[] NpcAnchors =
@@ -142,11 +147,7 @@ public static class CitySceneConfig
         {
             if (!building.Contains(col, row))
                 continue;
-
-            var roofRows = Math.Max(1, building.Height / 2);
-            return row < building.Row + roofRows
-                ? TileRegistry.CityRoof.FileName
-                : TileRegistry.CityWall.FileName;
+            return TileRegistry.Cobblestone.FileName;
         }
 
         foreach (var stallPad in MarketStallPads)

@@ -111,8 +111,11 @@ var worldPosition = tileMap.ToGlobal(tileMap.MapToLocal(new Vector2I(placement.C
             sorter.AddChild(sprite);
             AddChild(sorter);
 
-            if (placement.IsBlocking)
-                AddPropCollider(worldPosition, config.Width * 0.3f, config.Height * 0.12f);
+            DimensionalWorldObjectLayoutRegistry.TryGet(placement.FileName, out var layout);
+            if (layout?.IsBlocking == true)
+                AddPropCollider(worldPosition,
+                    layout.GetColliderWidth(config.Width),
+                    layout.GetColliderHeight(config.Height));
         }
     }
 
