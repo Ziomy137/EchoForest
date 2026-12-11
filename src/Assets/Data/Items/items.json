@@ -14,7 +14,6 @@
     "description": "A simple bow for ranged combat.",
     "item_type": "Weapon",
     "equipment_slot": "Weapon",
-    "equipment_slot": "Weapon",
     "max_stack_size": 1,
     "icon_texture_path": "res://src/Assets/Sprites/Items/item_bow_basic.png"
   },
@@ -23,7 +22,6 @@
     "display_name": "Basic Shield",
     "description": "A sturdy wooden shield.",
     "item_type": "Weapon",
-    "equipment_slot": "OffHand",
     "equipment_slot": "OffHand",
     "max_stack_size": 1,
     "icon_texture_path": "res://src/Assets/Sprites/Items/item_shield_basic.png"
@@ -34,7 +32,6 @@
     "description": "A comfortable everyday tunic.",
     "item_type": "Armor",
     "equipment_slot": "Armor",
-    "equipment_slot": "Armor",
     "max_stack_size": 1,
     "icon_texture_path": "res://src/Assets/Sprites/Items/item_tunic_peasant.png"
   },
@@ -43,7 +40,6 @@
     "display_name": "Leather Tunic",
     "description": "A reinforced leather tunic.",
     "item_type": "Armor",
-    "equipment_slot": "Armor",
     "equipment_slot": "Armor",
     "max_stack_size": 1,
     "icon_texture_path": "res://src/Assets/Sprites/Items/item_tunic_leather.png"

@@ -87,15 +87,25 @@ public class PlayerHealthManagerTest
 
     [TestCase(0f)]
     [TestCase(-1f)]
-    public void TakeDamage_NonPositiveAmount_Throws(float amount) =>
+    [TestCase(float.NaN)]
+    [TestCase(float.PositiveInfinity)]
+    [TestCase(float.NegativeInfinity)]
+    public void TakeDamage_NonFiniteOrNonPositiveAmount_Throws(float amount) =>
         Assert.Throws<System.ArgumentOutOfRangeException>(() => new PlayerHealthManager(100f, new EventBus()).TakeDamage(amount));
 
     [TestCase(0f)]
     [TestCase(-1f)]
-    public void Heal_NonPositiveAmount_Throws(float amount) =>
+    [TestCase(float.NaN)]
+    [TestCase(float.PositiveInfinity)]
+    [TestCase(float.NegativeInfinity)]
+    public void Heal_NonFiniteOrNonPositiveAmount_Throws(float amount) =>
         Assert.Throws<System.ArgumentOutOfRangeException>(() => new PlayerHealthManager(100f, new EventBus()).Heal(amount));
 
-    [Test]
-    public void Constructor_NonPositiveMaxHealth_Throws() =>
-        Assert.Throws<System.ArgumentOutOfRangeException>(() => new PlayerHealthManager(0f, new EventBus()));
+    [TestCase(0f)]
+    [TestCase(-1f)]
+    [TestCase(float.NaN)]
+    [TestCase(float.PositiveInfinity)]
+    [TestCase(float.NegativeInfinity)]
+    public void Constructor_NonFiniteOrNonPositiveMaxHealth_Throws(float maxHealth) =>
+        Assert.Throws<System.ArgumentOutOfRangeException>(() => new PlayerHealthManager(maxHealth, new EventBus()));
 }

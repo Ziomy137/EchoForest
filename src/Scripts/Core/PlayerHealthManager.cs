@@ -53,7 +53,7 @@ public sealed class PlayerHealthManager : IPlayerHealthManager
 
     private static void ValidateAmount(float amount)
     {
-        if (amount <= 0f || float.IsNaN(amount))
+        if (!float.IsFinite(amount) || amount <= 0f)
             throw new ArgumentOutOfRangeException(nameof(amount), "Health amount must be greater than zero.");
     }
 }

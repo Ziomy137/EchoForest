@@ -560,7 +560,6 @@ These are prerequisites for all quest and story content.
 | `PlayerHealthManagerTest.cs`      | 10    | S11-03 | Damage/healing clamps, health events, one-time death event, and input validation.                           |
 | `InventoryItemUseServiceTest.cs`  | 5     | S11-03 | Tincture consumption/healing, max-health cap, invalid uses, and event unsubscribe.                          |
 | `GameplayStatePersistenceTest.cs` | 6     | S11-03 | Inventory/equipment/health snapshots, transition/pause save, save/load restore, and new-game reset.         |
-| `GameplayStatePersistenceTest.cs` | 5     | S11-03 | Inventory/equipment/health snapshots across transitions, save/load restore, and new-game reset.             |
 
 ---
 
