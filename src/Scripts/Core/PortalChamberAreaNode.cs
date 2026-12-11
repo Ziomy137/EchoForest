@@ -122,8 +122,11 @@ public partial class PortalChamberAreaNode : Node2D, IAreaSceneContext
             });
             AddChild(sorter);
 
-            if (placement.IsBlocking)
-                AddPropCollider(worldPosition, config.Width * 0.38f, config.Height * 0.14f);
+            DimensionalWorldObjectLayoutRegistry.TryGet(placement.FileName, out var layout);
+            if (layout?.IsBlocking == true)
+                AddPropCollider(worldPosition,
+                    layout.GetColliderWidth(config.Width),
+                    layout.GetColliderHeight(config.Height));
         }
     }
 

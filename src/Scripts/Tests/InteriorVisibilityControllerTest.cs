@@ -153,4 +153,42 @@ public class InteriorVisibilityControllerTest
             () => new InteriorVisibilityController([], []),
             Throws.ArgumentException);
     }
+
+    [Test]
+    public void IsometricPolygonRejectsOutsideAxisAlignedBounds()
+    {
+        var diamond = new[]
+        {
+            new InteriorVisibilityPoint(200f, 100f),
+            new InteriorVisibilityPoint(300f, 150f),
+            new InteriorVisibilityPoint(200f, 200f),
+            new InteriorVisibilityPoint(100f, 150f),
+        };
+        var region = new InteriorVisibilityRegion(
+            "tower", 100f, 100f, 300f, 200f, 32f, diamond);
+        var controller = new InteriorVisibilityController([region], []);
+
+        controller.Initialize(130f, 100f);
+
+        Assert.That(controller.IsInsideInterior, Is.False);
+    }
+
+    [Test]
+    public void IsometricPolygonAcceptsInteriorPoint()
+    {
+        var diamond = new[]
+        {
+            new InteriorVisibilityPoint(200f, 100f),
+            new InteriorVisibilityPoint(300f, 150f),
+            new InteriorVisibilityPoint(200f, 200f),
+            new InteriorVisibilityPoint(100f, 150f),
+        };
+        var region = new InteriorVisibilityRegion(
+            "tower", 100f, 100f, 300f, 200f, 32f, diamond);
+        var controller = new InteriorVisibilityController([region], []);
+
+        controller.Initialize(200f, 150f);
+
+        Assert.That(controller.IsInsideInterior, Is.True);
+    }
 }

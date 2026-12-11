@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -146,13 +147,17 @@ public partial class MagesTowerAreaNode : Node2D, IAreaSceneContext
             MagesTowerSceneConfig.GridToWorld(dividerRight, dividerBottom),
         };
 
+        var interiorPolygon = Array.ConvertAll(
+            interiorCorners,
+            point => new InteriorVisibilityPoint(point.X, point.Y));
         var interiorRegion = new InteriorVisibilityRegion(
             "tower-interior",
             GetMinX(interiorCorners),
             GetMinY(interiorCorners),
             GetMaxX(interiorCorners),
             GetMaxY(interiorCorners),
-            32f);
+            32f,
+            interiorPolygon);
         var wallRegion = new WallCutawayRegion(
             "tower-divider",
             GetMinX(dividerCorners),
@@ -261,8 +266,11 @@ public partial class MagesTowerAreaNode : Node2D, IAreaSceneContext
             });
             AddChild(sorter);
 
-            if (placement.IsBlocking)
-                AddCollider(worldPosition, config.Width * 0.38f, config.Height * 0.14f);
+            DimensionalWorldObjectLayoutRegistry.TryGet(placement.FileName, out var layout);
+            if (layout?.IsBlocking == true)
+                AddCollider(worldPosition,
+                    layout.GetColliderWidth(config.Width),
+                    layout.GetColliderHeight(config.Height));
         }
     }
 

@@ -558,7 +558,7 @@ These are prerequisites for all quest and story content.
 | `InventoryManagerTest.cs`         | 22    | S11-02 | Slot limits, stacking, atomic mutations, quantity validation, overflow protection, and change events.       |
 | `EquipmentManagerTest.cs`         | 15    | S11-03 | Slot/type matching, replacement/unequip, inventory exchange, invalid IDs, and equipment events.             |
 | `PlayerHealthManagerTest.cs`      | 10    | S11-03 | Damage/healing clamps, health events, one-time death event, and input validation.                           |
-| `InteriorVisibilityControllerTest.cs` | 12 | S11A-03 | Interior enter/exit hysteresis, wall cutaway, adjacent-region ownership, and spawn initialization. |
+| `InteriorVisibilityControllerTest.cs` | 14 | S11A-03 | Interior enter/exit hysteresis, wall cutaway, adjacent-region ownership, isometric polygons, and spawn initialization. |
 | `S11A04VisualRegressionTest.cs` | 5 | S11A-04 | Six-area before/after presence, 1280×720 parity, and sprint evidence assertions. |
 | `DimensionalWorldObjectLayoutTest.cs` | 10 | S11A-02 | Dimensional classifications, authored buildings, blocking bases, ground-plane exclusions, and registry coverage. |
 | `InventoryItemUseServiceTest.cs`  | 5     | S11-03 | Tincture consumption/healing, max-health cap, invalid uses, and event unsubscribe.                          |
@@ -1802,7 +1802,7 @@ checks remain part of S11A-04.
 - [x] Hide the relevant roof while the player is inside the Tower interior region and restore it after exit. Initialization is applied immediately after the player spawn is resolved.
 - [x] Fade only the Mage's Tower divider-wall pieces while the player is within the wall cutaway radius; restore full opacity when the player moves outside the exit radius.
 - [x] Use a single owned interior and nearest-wall owner, with enter/exit hysteresis so repeated boundary crossings remain stable. Visibility changes modulate or hide rendering only; all collision and navigation state remains unchanged.
-- [x] Keep visibility decisions in the pure-C# `InteriorVisibilityController` with 12 NUnit cases; `InteriorVisibilityNode` owns Godot region detection and rendering.
+- [x] Keep visibility decisions in the pure-C# `InteriorVisibilityController` with 14 NUnit cases; `InteriorVisibilityNode` owns Godot region detection and rendering.
 
 **Acceptance Criteria:**
 
@@ -1811,10 +1811,10 @@ checks remain part of S11A-04.
 
 **Implementation evidence:**
 
-- Added [InteriorVisibilityController.cs](/Users/filipklos/Repositories/EchoForest/src/Scripts/Core/InteriorVisibilityController.cs) for engine-neutral interior ownership, wall proximity, and hysteresis.
-- Added [InteriorVisibilityNode.cs](/Users/filipklos/Repositories/EchoForest/src/Scripts/Core/InteriorVisibilityNode.cs) for player-region updates and roof/wall layer rendering.
-- [MagesTowerAreaNode.cs](/Users/filipklos/Repositories/EchoForest/src/Scripts/Core/MagesTowerAreaNode.cs) initializes visibility after player spawn, adds separate city-roof pieces to the Tower interior, and adds separate divider-wall sprites with matching colliders.
-- Added [InteriorVisibilityControllerTest.cs](/Users/filipklos/Repositories/EchoForest/src/Scripts/Tests/InteriorVisibilityControllerTest.cs) covering spawn, boundary stability, adjacent owners, wall enter/exit, restoration, and state independence.
+- Added [InteriorVisibilityController.cs](../src/Scripts/Core/InteriorVisibilityController.cs) for engine-neutral interior ownership, wall proximity, and hysteresis.
+- Added [InteriorVisibilityNode.cs](../src/Scripts/Core/InteriorVisibilityNode.cs) for player-region updates and roof/wall layer rendering.
+- [MagesTowerAreaNode.cs](../src/Scripts/Core/MagesTowerAreaNode.cs) initializes visibility after player spawn, adds separate city-roof pieces to the Tower interior, and adds separate divider-wall sprites with matching colliders.
+- Added [InteriorVisibilityControllerTest.cs](../src/Scripts/Tests/InteriorVisibilityControllerTest.cs) covering spawn, boundary stability, adjacent owners, wall enter/exit, restoration, and state independence.
 
 ---
 

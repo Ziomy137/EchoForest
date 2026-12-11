@@ -4,22 +4,74 @@ using System.Linq;
 
 namespace EchoForest.Core;
 
+public readonly record struct InteriorVisibilityPoint(float X, float Y);
+
 public readonly record struct InteriorVisibilityRegion(
     string Id,
     float Left,
     float Top,
     float Right,
     float Bottom,
-    float ExitPadding = 32f)
+    float ExitPadding = 32f,
+    IReadOnlyList<InteriorVisibilityPoint>? PolygonPoints = null)
 {
-    public bool Contains(float x, float y) =>
-        x >= Left && x <= Right && y >= Top && y <= Bottom;
+    public bool Contains(float x, float y)
+    {
+        if (PolygonPoints is null)
+            return x >= Left && x <= Right && y >= Top && y <= Bottom;
 
-    public bool ContainsWithExitHysteresis(float x, float y) =>
-        x >= Left - ExitPadding &&
-        x <= Right + ExitPadding &&
-        y >= Top - ExitPadding &&
-        y <= Bottom + ExitPadding;
+        var inside = false;
+        for (var i = 0; i < PolygonPoints.Count; i++)
+        {
+            var a = PolygonPoints[i];
+            var b = PolygonPoints[(i + 1) % PolygonPoints.Count];
+            if ((a.Y > y) != (b.Y > y)
+                && x < (b.X - a.X) * (y - a.Y) / (b.Y - a.Y) + a.X)
+            {
+                inside = !inside;
+            }
+        }
+        return inside;
+    }
+
+    public bool ContainsWithExitHysteresis(float x, float y)
+    {
+        if (Contains(x, y))
+            return true;
+        if (PolygonPoints is null)
+        {
+            return x >= Left - ExitPadding &&
+                x <= Right + ExitPadding &&
+                y >= Top - ExitPadding &&
+                y <= Bottom + ExitPadding;
+        }
+
+        for (var i = 0; i < PolygonPoints.Count; i++)
+        {
+            var a = PolygonPoints[i];
+            var b = PolygonPoints[(i + 1) % PolygonPoints.Count];
+            if (DistanceToSegment(x, y, a.X, a.Y, b.X, b.Y) <= ExitPadding)
+                return true;
+        }
+        return false;
+    }
+
+    private static float DistanceToSegment(float px, float py, float ax, float ay, float bx, float by)
+    {
+        var abX = bx - ax;
+        var abY = by - ay;
+        var apX = px - ax;
+        var apY = py - ay;
+        var lengthSquared = abX * abX + abY * abY;
+        var t = lengthSquared <= 0f
+            ? 0f
+            : Math.Clamp((apX * abX + apY * abY) / lengthSquared, 0f, 1f);
+        var nearestX = ax + t * abX;
+        var nearestY = ay + t * abY;
+        var dx = px - nearestX;
+        var dy = py - nearestY;
+        return (float)Math.Sqrt(dx * dx + dy * dy);
+    }
 }
 
 public readonly record struct WallCutawayRegion(

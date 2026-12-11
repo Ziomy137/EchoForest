@@ -88,7 +88,7 @@ public static class DimensionalWorldObjectLayoutRegistry
                 ["prop_barn.png"] = Layered("prop_barn.png", 0.30f, 0.12f, true, 160f),
                 ["prop_scarecrow.png"] = Upright("prop_scarecrow.png", 0.30f, 0.12f, true, 64f),
                 ["prop_plow.png"] = Upright("prop_plow.png", 0.30f, 0.12f, true, 32f),
-                ["prop_dense_tree.png"] = Upright("prop_dense_tree.png", 1f, 0.5f, true, 96f),
+                ["prop_dense_tree.png"] = Upright("prop_dense_tree.png", 1f, 1f / 3f, true, 96f),
                 ["prop_fallen_log.png"] = Upright("prop_fallen_log.png", 0.32f, 0.14f, true, 48f),
                 ["prop_mushrooms.png"] = Upright("prop_mushrooms.png", 0f, 0f, false, 24f),
                 ["prop_boulder.png"] = Upright("prop_boulder.png", 0.32f, 0.14f, true, 64f),

@@ -182,7 +182,7 @@ public static class CottageSceneConfig
     public readonly record struct PropPlacement(string FileName, int Col, int Row);
 
     /// <summary>Total number of prop instances placed in the scene.</summary>
-    public const int PropCount = 13;
+    public const int PropCount = 12;
 
     /// <summary>All props placed in the Cottage scene, ordered by prop type.</summary>
     public static readonly PropPlacement[] Props =
@@ -198,7 +198,6 @@ public static class CottageSceneConfig
         new(PropRegistry.FencePost.FileName,  28,  0),  // fence corner NE
         new(PropRegistry.FencePost.FileName,  22,  6),  // fence corner SW
         new(PropRegistry.FencePost.FileName,  28,  6),  // fence corner SE
-        new(PropRegistry.Door.FileName,       14, 10),  // cottage door (wall row)
         new(PropRegistry.CottageHouse.FileName, 14, 11), // raised cottage structure
     };
 

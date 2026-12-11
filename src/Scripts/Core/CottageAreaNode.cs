@@ -108,6 +108,13 @@ public partial class CottageAreaNode : Node2D, IAreaSceneContext
 		{
 			for (var col = 0; col < CottageSceneConfig.GridColumns; col++)
 			{
+				if (CottageSceneConfig.RoofZone.Contains(col, row)
+					|| CottageSceneConfig.WallZone.Contains(col, row))
+				{
+					tileMap.SetCell(new Vector2I(col, row), CottageSceneConfig.SourceIdStone, Vector2I.Zero);
+					continue;
+				}
+
 				var tile = CottageSceneConfig.GetTileFileName(col, row);
 				var sourceId = CottageSceneConfig.GetSourceId(tile);
 				tileMap.SetCell(new Vector2I(col, row), sourceId, Vector2I.Zero);
@@ -144,14 +151,36 @@ public partial class CottageAreaNode : Node2D, IAreaSceneContext
 			sorter.AddChild(sprite);
 			AddChild(sorter);
 
-			// Blocking props also get a small collision circle
-			if (placement.FileName == PropRegistry.Well.FileName
-				|| placement.FileName == PropRegistry.Tree.FileName
-				|| placement.FileName == PropRegistry.FencePost.FileName)
+			if (DimensionalWorldObjectLayoutRegistry.TryGet(placement.FileName, out var layout)
+				&& layout!.IsBlocking)
 			{
-				AddPropCollider(this, worldPos, radius: 6f);
+				if (placement.FileName == PropRegistry.CottageHouse.FileName)
+				{
+					AddPropRectCollider(this, worldPos,
+						layout.GetColliderWidth(config.Width),
+						layout.GetColliderHeight(config.Height));
+				}
+				else
+				{
+					AddPropCollider(this, worldPos, radius: 6f);
+				}
 			}
 		}
+	}
+
+	private static void AddPropRectCollider(Node2D parent, Vector2 worldPos, float width, float height)
+	{
+		var body = new StaticBody2D
+		{
+			CollisionLayer = 1u << (PhysicsLayers.World - 1),
+			CollisionMask = 1u << (PhysicsLayers.World - 1),
+			GlobalPosition = worldPos,
+		};
+		body.AddChild(new CollisionShape2D
+		{
+			Shape = new RectangleShape2D { Size = new Vector2(width, height) },
+		});
+		parent.AddChild(body);
 	}
 
 	private static void AddPropCollider(Node2D parent, Vector2 worldPos, float radius)

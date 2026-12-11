@@ -67,7 +67,7 @@ public class DimensionalWorldObjectLayoutTest
 
         Assert.That(tree.IsBlocking, Is.True);
         Assert.That(tree.GetColliderWidth(64), Is.EqualTo(64f));
-        Assert.That(tree.GetColliderHeight(96), Is.EqualTo(48f));
+        Assert.That(tree.GetColliderHeight(96), Is.EqualTo(32f).Within(0.01f));
     }
 
     [Test]

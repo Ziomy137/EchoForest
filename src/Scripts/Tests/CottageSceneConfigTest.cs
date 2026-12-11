@@ -930,8 +930,8 @@ public class CottageScenePropTest
         Assert.That(CottageSceneConfig.Props.Length, Is.EqualTo(CottageSceneConfig.PropCount));
 
     [Test]
-    public void PropCount_Is13() =>
-        Assert.That(CottageSceneConfig.PropCount, Is.EqualTo(13));
+    public void PropCount_Is12() =>
+        Assert.That(CottageSceneConfig.PropCount, Is.EqualTo(12));
 
     // ─── All positions are within grid ────────────────────────────────────────
 
@@ -981,9 +981,9 @@ public class CottageScenePropTest
     }
 
     [Test]
-    public void Props_ContainsDoor()
+    public void Props_ContainsAuthoredHouse()
     {
-        Assert.That(CottageSceneConfig.Props.Any(p => p.FileName == PropRegistry.Door.FileName), Is.True);
+        Assert.That(CottageSceneConfig.Props.Any(p => p.FileName == PropRegistry.CottageHouse.FileName), Is.True);
     }
 
     // ─── All file names in PropRegistry ───────────────────────────────────────
