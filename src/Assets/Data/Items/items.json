@@ -5,7 +5,6 @@
     "description": "A simple sword for close combat.",
     "item_type": "Weapon",
     "equipment_slot": "Weapon",
-    "equipment_slot": "Weapon",
     "max_stack_size": 1,
     "icon_texture_path": "res://src/Assets/Sprites/Items/item_sword_basic.png"
   },
